@@ -37,7 +37,7 @@ def validate_error_json(error: dict = None):
         msg = error.get(first_key)[0]
     else:
         msg = ""
-    return jsonify(Response(code=HttpCode.FAILED, message=msg, data=error))
+    return jsonify(Response(code=HttpCode.VALIDATION_ERROR, message=msg, data=error))
 
 
 def message(code: HttpCode = None, message: str = ""):

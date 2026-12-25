@@ -4,13 +4,14 @@ from flask import request
 from openai import OpenAI
 from internal.schema.app_schema import CompletionReq
 from pkg.response import success_json, validate_error_json
+from internal.exception import FailException
 
 
 class AppHandler:
     '''测试接口'''
 
     def ping(self):
-        return "pong"
+        raise FailException("数据未找到")
 
     def completion(self):
         '''聊天接口'''
