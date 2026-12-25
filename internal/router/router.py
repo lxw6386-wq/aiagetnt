@@ -23,5 +23,17 @@ class Router:
             methods=["POST"],
             view_func=self.app_handler.completion,
         )
+        bp.add_url_rule(
+            "/app",
+            methods=["POST"],
+            view_func=self.app_handler.createApp,
+        )
+        bp.add_url_rule("/app/<uuid:id>", view_func=self.app_handler.getApp)
+        bp.add_url_rule(
+            "/app/<uuid:id>",
+            methods=["POST"],
+            view_func=self.app_handler.updateApp,
+        )
+        bp.add_url_rule("/app/<uuid:id>/delete", view_func=self.app_handler.deleteApp)
         # 在路由上绑定蓝图
         app.register_blueprint(bp)

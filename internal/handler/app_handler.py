@@ -1,17 +1,39 @@
 import os
+import uuid
+from dataclasses import dataclass
 
 from flask import request
+from injector import inject
 from openai import OpenAI
 from internal.schema.app_schema import CompletionReq
+from internal.service import AppService
 from pkg.response import success_json, validate_error_json
-from internal.exception import FailException
 
 
+@inject
+@dataclass
 class AppHandler:
     '''测试接口'''
+    app_service: AppService
 
     def ping(self):
         raise FailException("数据未找到")
+
+    def createApp(self):
+        app = self.app_service.create_app()
+        return success_json({"message": f"应用已成功创建,id为{app.id}"})
+
+    def getApp(self, id: uuid.UUID):
+        app = self.app_service.create_app()
+        return success_json(f"应用已成功获取，名字是{app.name}")
+
+    def updateApp(self, id: uuid.UUID):
+        app = self.app_service.update_app(id)
+        return success_json(f"应用已成功修改，修改的名字{app.name}")
+
+    def deleteApp(self, id: uuid.UUID):
+        app = self.app_service.delete_app(id)
+        return success_json(f"应用已成功删除，id为{app.id}")
 
     def completion(self):
         '''聊天接口'''
@@ -34,3 +56,6 @@ class AppHandler:
             ], )
         content = completion.choices[0].message.content
         return success_json({"content": content})
+
+
+from internal.exception import FailException
