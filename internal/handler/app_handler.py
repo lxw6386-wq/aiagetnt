@@ -3,6 +3,7 @@ import os
 from flask import request
 from openai import OpenAI
 from internal.schema.app_schema import CompletionReq
+from pkg.response import success_json, validate_error_json
 
 
 class AppHandler:
@@ -16,13 +17,9 @@ class AppHandler:
         # 请求参数校验
         req = CompletionReq()
         if not req.validate():
-            return req.errors
+            return validate_error_json(req.errors)
 
         query = request.json.get("query")
-        # client = OpenAI(
-        #     api_key="9eca71557c014659a70ad34c19a7e16a.cJNcFUEnLi929WQg",
-        #     base_url="https://open.bigmodel.cn/api/paas/v4/",
-        # )
         client = OpenAI(base_url=os.getenv("OPENAI_API_BASE"))
 
         completion = client.chat.completions.create(
@@ -35,4 +32,4 @@ class AppHandler:
                 {"role": "user", "content": query},
             ], )
         content = completion.choices[0].message.content
-        return content
+        return success_json({"content": content})
