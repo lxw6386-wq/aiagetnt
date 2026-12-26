@@ -4,10 +4,13 @@ from dataclasses import dataclass
 
 from flask import request
 from injector import inject
+from langchain_openai import ChatOpenAI
 from openai import OpenAI
 from internal.schema.app_schema import CompletionReq
 from internal.service import AppService
 from pkg.response import success_json, validate_error_json
+from langchain_core.prompts import PromptTemplate, ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
 
 @inject
@@ -42,19 +45,25 @@ class AppHandler:
         if not req.validate():
             return validate_error_json(req.errors)
 
-        query = request.json.get("query")
-        client = OpenAI(base_url=os.getenv("OPENAI_API_BASE"))
+        prompt = ChatPromptTemplate.from_template("{query}")
+        llm = ChatOpenAI(model="glm-5.3-flashx")
+        ai_message = llm.invoke(prompt.invoke({"query": req.data["query"]}))
+        parser = StrOutputParser()
+        content = parser.invoke(ai_message)
 
-        completion = client.chat.completions.create(
-            model="glm-5.3-flashx",
-            messages=[
-                {
-                    "role": "system",
-                    "content": "你是OpenAI开发的聊天机器人，请根据用户的输入回复对应信息",
-                },
-                {"role": "user", "content": query},
-            ], )
-        content = completion.choices[0].message.content
+        # query = request.json.get("query")
+        # client = OpenAI(base_url=os.getenv("OPENAI_API_BASE"))
+        #
+        # completion = client.chat.completions.create(
+        #     model="glm-5.3-flashx",
+        #     messages=[
+        #         {
+        #             "role": "system",
+        #             "content": "你是OpenAI开发的聊天机器人，请根据用户的输入回复对应信息",
+        #         },
+        #         {"role": "user", "content": query},
+        #     ], )
+        # content = completion.choices[0].message.content
         return success_json({"content": content})
 
 
