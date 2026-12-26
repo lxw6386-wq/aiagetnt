@@ -47,9 +47,10 @@ class AppHandler:
 
         prompt = ChatPromptTemplate.from_template("{query}")
         llm = ChatOpenAI(model="glm-5.3-flashx")
-        ai_message = llm.invoke(prompt.invoke({"query": req.data["query"]}))
         parser = StrOutputParser()
-        content = parser.invoke(ai_message)
+
+        chain = prompt | llm | parser
+        content = chain.invoke({"query": req.data["query"]})
 
         # query = request.json.get("query")
         # client = OpenAI(base_url=os.getenv("OPENAI_API_BASE"))
