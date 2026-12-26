@@ -1,11 +1,10 @@
 import uuid
 from dataclasses import dataclass
 
-from flask import Flask
 from injector import inject
-from pkg.custom_sqlalchemy import SQLAlchemy
 
 from internal.model import App
+from pkg.custom_sqlalchemy import SQLAlchemy
 
 
 @inject

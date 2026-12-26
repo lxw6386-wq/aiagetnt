@@ -4,11 +4,10 @@ from flask import Flask
 from flask_migrate import Migrate
 
 from config import Config
-from internal.router import Router
 from internal.exception import CustomException
-from pkg.response import Response, HttpCode, json
+from internal.router import Router
 from pkg.custom_sqlalchemy import SQLAlchemy
-from internal.model import App
+from pkg.response import Response, HttpCode, json
 
 
 class Http(Flask):

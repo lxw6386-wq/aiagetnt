@@ -1,7 +1,6 @@
-from logging import Handler
+import pytest
 
 from pkg.response import HttpCode
-import pytest
 
 
 class TestHandler:

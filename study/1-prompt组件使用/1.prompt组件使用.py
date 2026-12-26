@@ -1,6 +1,6 @@
 from datetime import datetime
-from langchain_core.messages import AIMessage
 
+from langchain_core.messages import AIMessage
 from langchain_core.prompts import (
     PromptTemplate,
     ChatPromptTemplate,

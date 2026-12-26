@@ -1,8 +1,9 @@
-from pkg.custom_sqlalchemy import SQLAlchemy
-from injector import Module, Binder
 from flask_migrate import Migrate
-from internal.extension.migrate_extension import migrate
+from injector import Module, Binder
+
 from internal.extension.database_extension import db
+from internal.extension.migrate_extension import migrate
+from pkg.custom_sqlalchemy import SQLAlchemy
 
 
 class ExtensionModule(Module):

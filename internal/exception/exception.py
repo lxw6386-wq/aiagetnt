@@ -1,7 +1,7 @@
 from dataclasses import field
+from typing import Any
 
 from pkg.response import HttpCode
-from typing import Any
 
 
 class CustomException(Exception):

@@ -1,7 +1,9 @@
-from .http_code import HttpCode
-from typing import Any
 from dataclasses import field, dataclass
+from typing import Any
+
 from flask import jsonify
+
+from .http_code import HttpCode
 
 
 @dataclass
