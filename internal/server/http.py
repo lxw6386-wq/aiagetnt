@@ -8,6 +8,7 @@ from internal.exception import CustomException
 from internal.router import Router
 from pkg.custom_sqlalchemy import SQLAlchemy
 from pkg.response import Response, HttpCode, json
+from flask_cors import CORS
 
 
 class Http(Flask):
@@ -31,6 +32,17 @@ class Http(Flask):
         # 4. 初始化flask扩展
         db.init_app(self)
         migrate.init_app(self, db, "internal/migration")
+        CORS(
+            self,
+            resources={
+                r"/*": {
+                    "origins": "*",
+                    "supports_credentials": True,
+                    "methods": ["GET", "POST"],
+                    "allow_headers": ["Content-Type"],
+                },
+            },
+        )
         # 5. 注册应用路由
         router.register_router(self)
 
