@@ -32,6 +32,7 @@ class Http(Flask):
         # 4. 初始化flask扩展
         db.init_app(self)
         migrate.init_app(self, db, "internal/migration")
+        # 5.CORS处理
         CORS(
             self,
             resources={
@@ -43,7 +44,7 @@ class Http(Flask):
                 },
             },
         )
-        # 5. 注册应用路由
+        # 6. 注册应用路由
         router.register_router(self)
 
     def _register_error_handler(self, error: Exception):
