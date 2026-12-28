@@ -1,5 +1,3 @@
-from idlelib import history
-
 import dotenv
 
 dotenv.load_dotenv()

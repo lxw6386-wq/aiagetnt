@@ -1,6 +1,7 @@
 import os
 
 from flask import Flask
+from flask_cors import CORS
 from flask_migrate import Migrate
 
 from config import Config
@@ -8,7 +9,6 @@ from internal.exception import CustomException
 from internal.router import Router
 from pkg.custom_sqlalchemy import SQLAlchemy
 from pkg.response import Response, HttpCode, json
-from flask_cors import CORS
 
 
 class Http(Flask):

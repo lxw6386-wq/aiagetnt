@@ -1,13 +1,9 @@
-from idlelib import history
-
 import dotenv
 
 dotenv.load_dotenv()
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langchain_openai import ChatOpenAI
 from langchain_core.output_parsers import StrOutputParser
 from langchain_classic.memory import (
-    ConversationBufferWindowMemory,
     ConversationSummaryBufferMemory,
 )
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda
