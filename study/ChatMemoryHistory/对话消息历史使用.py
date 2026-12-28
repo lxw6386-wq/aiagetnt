@@ -17,23 +17,15 @@ while True:
     if query == 'q':
         break
 
-    messages = [
-        {"role": "system", "content": "你是聊天机器人，可根据上下文回复聊天信息。"},
-    ]
-    for msg in file_chat_history.messages:
-        if msg.type == "human":
-            messages.append({"role": "user", "content": msg.content})
-        else:
-            messages.append({"role": "assistant", "content": msg.content})
-    messages.append({"role": "user", "content": query})
-
-    # 向ai发起请求
+    sytem_prompt = ("你是聊天机器人，可根据对应上下文回复用户信息"
+                    f"<context>{file_chat_history}</context>")
     response = open_ai.chat.completions.create(
         model="glm-5.3-flashx",
-        messages=messages,  # ✅ 整段对话原样传入
-        stream=True,
-    )
-
+        messages=[
+            {"role": "user", "content": query, },
+            {"role": "system", "content": sytem_prompt},
+        ],
+        stream=True, )
     print("AI", flush=True, end='')
     # print(response)
 
