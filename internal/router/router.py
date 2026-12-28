@@ -19,7 +19,7 @@ class Router:
         # 蓝图绑定控制器
         bp.add_url_rule("/ping", view_func=self.app_handler.ping)
         bp.add_url_rule(
-            "/app/completion",
+            "/app/completion/<uuid:app_id>",
             methods=["POST"],
             view_func=self.app_handler.completion,
         )

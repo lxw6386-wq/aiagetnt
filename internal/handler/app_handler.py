@@ -36,7 +36,7 @@ class AppHandler:
         app = self.app_service.delete_app(id)
         return success_json(f"应用已成功删除，id为{app.id}")
 
-    def completion(self):
+    def completion(self, app_id: uuid.UUID):
         '''聊天接口'''
         # 请求参数校验
         req = CompletionReq()
