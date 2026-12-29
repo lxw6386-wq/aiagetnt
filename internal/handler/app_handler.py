@@ -1,14 +1,18 @@
 import uuid
 from dataclasses import dataclass
+from operator import itemgetter
 
 from injector import inject
+from langchain_classic.memory import ConversationBufferWindowMemory
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_openai import ChatOpenAI
 
 from internal.schema.app_schema import CompletionReq
 from internal.service import AppService
 from pkg.response import success_json, validate_error_json
+from langchain_community.chat_message_histories import FileChatMessageHistory
+from langchain_core.runnables import RunnablePassthrough, RunnableLambda
 
 
 @inject
@@ -43,26 +47,36 @@ class AppHandler:
         if not req.validate():
             return validate_error_json(req.errors)
 
-        prompt = ChatPromptTemplate.from_template("{query}")
+        memory = ConversationBufferWindowMemory(
+            k=3,
+            input_key="query",
+            output_key="output",
+            return_messages=True,
+            chat_memory=FileChatMessageHistory("internal/memory/chathistory.txt"),
+        )
+
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", "你是一个聊天机器人，请根据用户提问回答问题"),
+            MessagesPlaceholder("history"),
+            ("human", "{query}"),
+        ])
+
         llm = ChatOpenAI(model="glm-5.3-flashx")
         parser = StrOutputParser()
 
-        chain = prompt | llm | parser
+        chain = (
+            RunnablePassthrough.assign(
+                history=RunnableLambda(memory.load_memory_variables, ) | itemgetter(
+                    "history",
+                ),
+            ) | prompt | llm | parser
+        )
+
         content = chain.invoke({"query": req.data["query"]})
 
-        # query = request.json.get("query")
-        # client = OpenAI(base_url=os.getenv("OPENAI_API_BASE"))
-        #
-        # completion = client.chat.completions.create(
-        #     model="glm-5.3-flashx",
-        #     messages=[
-        #         {
-        #             "role": "system",
-        #             "content": "你是OpenAI开发的聊天机器人，请根据用户的输入回复对应信息",
-        #         },
-        #         {"role": "user", "content": query},
-        #     ], )
-        # content = completion.choices[0].message.content
+        chain_input = {"query": req.query.data}
+        memory.save_context(chain_input, {"output": content})
+
         return success_json({"content": content})
 
 
