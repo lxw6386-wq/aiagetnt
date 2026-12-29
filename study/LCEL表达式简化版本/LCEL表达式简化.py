@@ -18,18 +18,15 @@ llmb = ChatOpenAI(
 
 # 1. 构建组件
 prompt = ChatPromptTemplate.from_template("{query}")
-llm = ChatOpenAI(model="glm-5.3-flashx").configurable_alternatives(
+llm = ChatOpenAI(model="glm-5.3-flashxer").configurable_alternatives(
     ConfigurableField(id="llm"),
     default_key="glm-5.3-flashx",
     wenxin=llmb,
     zhipu=ChatOpenAI(model="glm-5.3-flashx"),
-)
+).with_fallbacks([llmb])
 parser = StrOutputParser()
 
 chain = prompt | llm | parser
 
-chain_invoke = chain.invoke(
-    {"query": "你是什么模型"},
-    config={"configurable": {"llm": "wenxin"}},
-)
+chain_invoke = chain.invoke({"query": "你是什么模型"})
 print(chain_invoke)

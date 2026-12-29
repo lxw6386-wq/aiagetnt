@@ -1,18 +1,21 @@
 import uuid
 from dataclasses import dataclass
 from operator import itemgetter
+from typing import Any
 
 from injector import inject
+from langchain_classic.base_memory import BaseMemory
 from langchain_classic.memory import ConversationBufferWindowMemory
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from langchain_core.tracers import Run
 from langchain_openai import ChatOpenAI
 
 from internal.schema.app_schema import CompletionReq
 from internal.service import AppService
 from pkg.response import success_json, validate_error_json
 from langchain_community.chat_message_histories import FileChatMessageHistory
-from langchain_core.runnables import RunnablePassthrough, RunnableLambda
+from langchain_core.runnables import RunnablePassthrough, RunnableLambda, RunnableConfig
 
 
 @inject
@@ -40,6 +43,29 @@ class AppHandler:
         app = self.app_service.delete_app(id)
         return success_json(f"应用已成功删除，id为{app.id}")
 
+    @classmethod
+    def _load_memory_variables(
+        cls,
+        input: dict[str, Any],
+        config: RunnableConfig,
+    ) -> dict[str, Any]:
+        configUrable = config.get("configurable", {})
+        configUrableMemory = configUrable.get("memory", None)
+        if configUrableMemory is not None and isinstance(
+                configUrableMemory,
+                BaseMemory,
+        ):
+            return configUrableMemory.load_memory_variables(input)
+        return {"history": []}
+
+    def _save_context(self, run_obj: Run, config: RunnableConfig) -> None:
+        configUrable = config.get("configurable", {})
+        configUrableMemory = configUrable.get("memory", None)
+        if configUrableMemory is not None and isinstance(
+                configUrableMemory,
+                BaseMemory, ):
+            configUrableMemory.save_context(run_obj.inputs, run_obj.outputs)
+
     def completion(self, app_id: uuid.UUID):
         '''聊天接口'''
         # 请求参数校验
@@ -65,17 +91,17 @@ class AppHandler:
         parser = StrOutputParser()
 
         chain = (
-            RunnablePassthrough.assign(
-                history=RunnableLambda(memory.load_memory_variables, ) | itemgetter(
-                    "history",
-                ),
-            ) | prompt | llm | parser
+                RunnablePassthrough.assign(
+                    history=RunnableLambda(self._load_memory_variables, ) | itemgetter(
+                        "history",
+                    ),
+                ) | prompt | llm | parser
+        ).with_listeners(on_end=self._save_context)
+
+        content = chain.invoke(
+            {"query": req.data["query"]},
+            config={"configurable": {"memory": memory}},
         )
-
-        content = chain.invoke({"query": req.data["query"]})
-
-        chain_input = {"query": req.query.data}
-        memory.save_context(chain_input, {"output": content})
 
         return success_json({"content": content})
 
