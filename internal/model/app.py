@@ -34,23 +34,22 @@ class App(db.Model):
         server_default=text("''::character varying"),
     )
 
-
-description = Column(
-    Text,
-    nullable=False,
-    server_default=text("''::text"),
-)
-status = Column(
-    String(255),
-    nullable=False,
-    server_default=text("''::character varying"),
-)
-update_at = Column(
-    DateTime,
-    nullable=False,
-    server_default=text("''::CURRENT_TIMESTAMP(0)"),
-    server_onupdate=text("''::CURRENT_TIMESTAMP"), )
-created_at = Column(
-    DateTime, onupdate=datetime.now,
-    server_default=text("''::CURRENT_TIMESTAMP(0)"),
-)
+    description = Column(
+        Text,
+        nullable=False,
+        server_default=text("''::text"),
+    )
+    status = Column(
+        String(255),
+        nullable=False,
+        server_default=text("''::character varying"),
+    )
+    update_at = Column(
+        DateTime,
+        nullable=False,
+        server_default=text("''::CURRENT_TIMESTAMP(0)"),
+        server_onupdate=text("''::CURRENT_TIMESTAMP"), )
+    created_at = Column(
+        DateTime, onupdate=datetime.now,
+        server_default=text("''::CURRENT_TIMESTAMP(0)"),
+    )
