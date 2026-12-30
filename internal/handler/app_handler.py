@@ -16,6 +16,7 @@ from internal.service import AppService
 from pkg.response import success_json, validate_error_json
 from langchain_community.chat_message_histories import FileChatMessageHistory
 from langchain_core.runnables import RunnablePassthrough, RunnableLambda, RunnableConfig
+from internal.exception import FailException
 
 
 @inject
@@ -64,7 +65,10 @@ class AppHandler:
         if configUrableMemory is not None and isinstance(
                 configUrableMemory,
                 BaseMemory, ):
-            configUrableMemory.save_context(run_obj.inputs, run_obj.outputs)
+            outputs = run_obj.outputs
+            if isinstance(outputs, str):
+                outputs = {"output": outputs}
+            configUrableMemory.save_context(run_obj.inputs, outputs)
 
     def completion(self, app_id: uuid.UUID):
         '''聊天接口'''
@@ -104,6 +108,3 @@ class AppHandler:
         )
 
         return success_json({"content": content})
-
-
-from internal.exception import FailException
