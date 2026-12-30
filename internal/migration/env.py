@@ -47,7 +47,7 @@ target_db = current_app.extensions['migrate'].db
 
 
 def get_metadata():
-    if hasattr(target_db, 'metadatas'):
+    if hasattr(target_db, 'metadata'):
         return target_db.metadatas[None]
     return target_db.metadata
 
